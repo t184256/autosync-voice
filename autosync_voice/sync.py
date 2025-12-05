@@ -60,8 +60,8 @@ def sync(out: Path, lin: Path, rin: Path) -> None:  # noqa: PLR0914
         action = 'downmixing/upsampling'
         log.debug('upsampling is required', lrate=lrate, rrate=rrate)
 
-    with tempfile.TemporaryDirectory() as _tempdir:
-        tempdir = Path(_tempdir)
+    with tempfile.TemporaryDirectory() as tempdir_:
+        tempdir = Path(tempdir_)
         lwav, rwav = str(tempdir / 'left.wav'), str(tempdir / 'right.wav')
         lbeg, rbeg = str(tempdir / 'lbeg.wav'), str(tempdir / 'rbeg.wav')
         tmp = out.with_suffix('.tmp.flac')

@@ -24,8 +24,8 @@ def _improve_48k(out: Path, inp: Path, tmp_dir: Path) -> None:
 
 def improve(out: Path, inp: Path) -> None:
     """Improve a recording (de-noise, etc)."""
-    with tempfile.TemporaryDirectory() as _tempdir:
-        tempdir = Path(_tempdir)
+    with tempfile.TemporaryDirectory() as tempdir_:
+        tempdir = Path(tempdir_)
         out.parent.mkdir(parents=True, exist_ok=True)
         tmp = out.with_suffix('.tmp.opus')
         wav, imp = str(tempdir / 'mono.wav'), str(tempdir / 'imp.wav')
