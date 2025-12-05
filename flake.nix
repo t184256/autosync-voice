@@ -99,8 +99,9 @@
       let
         nixosModule = { config, lib, pkgs, ... }:
           let
+            sys = pkgs.stdenv.hostPlatform.system;
             cfg = config.services.autosync-voice;
-            pkg = self.packages.${pkgs.system}.autosync-voice;
+            pkg = self.packages.${sys}.autosync-voice;
           in {
             options.services.autosync-voice = {
               enable = lib.mkOption {
@@ -121,7 +122,7 @@
             };
             config = lib.mkIf cfg.enable {
               systemd.services.autosync-voice = {
-                path = [ self.packages.${pkgs.system}.deepfilternet-bin ];
+                path = [ self.packages.${sys}.deepfilternet-bin ];
                 description = "Automatic importer/aligner of voice recording";
                 wantedBy = [ "multi-user.target" ];
                 environment.AUTOSYNC_VOICE_CONFIG = cfg.configFile;
