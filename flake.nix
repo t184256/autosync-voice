@@ -86,7 +86,8 @@
             ];
             shellHook = ''
               export GI_TYPELIB_PATH=${gi_path}
-              export PYTHONASYNCIODEBUG=1 PYTHONWARNINGS=error
+              export PYTHONASYNCIODEBUG=1
+              export PYTHONWARNINGS="error,ignore::gi.PyGIDeprecationWarning"
             '';
           };
           packages.autosync-voice = autosync-voice;

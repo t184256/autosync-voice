@@ -31,7 +31,8 @@ def rename(name: str) -> tuple[str, str]:
         yyyy, mn, dd, hh, mm, ss = m.groups()
         return f'{yyyy}-{mn}-{dd}', f'{hh}{mm}{ss}'
     today = (
-        datetime.datetime.now(tz=datetime.UTC)
+        datetime.datetime
+        .now(tz=datetime.UTC)
         .astimezone()
         .strftime('%Y-%m-%d')
     )
@@ -78,7 +79,8 @@ def import_files(
         orig_duration = float(ffmpeg.probe(f)['format']['duration'])
         post_duration = float(ffmpeg.probe(out_tmp_path)['format']['duration'])
         log.debug('durations', orig=orig_duration, flac=post_duration)
-        assert abs(orig_duration - post_duration) < 1e-3  # noqa: PLR2004
+        # ruff:ignore[magic-value-comparison]
+        assert abs(orig_duration - post_duration) < 1e-3
 
         # Rename
         out_tmp_path.rename(out_path)

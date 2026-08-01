@@ -40,7 +40,8 @@ if typing.TYPE_CHECKING:
 )
 @click.option('--debug', default=False, is_flag=True)
 @click.pass_context
-def cli(ctx: click.Context, config: str, debug: bool) -> None:  # noqa: FBT001
+# ruff:ignore[boolean-type-hint-positional-argument]
+def cli(ctx: click.Context, config: str, debug: bool) -> None:
     """`autosync_voice` command-line utility."""
     # Parse and store config
     config_dict = tomllib.loads(Path(config).read_text())

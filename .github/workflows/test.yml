@@ -15,6 +15,7 @@ jobs:
     - run: nix develop -i -c pytest -vvv
     - run: nix develop -i -c ruff check .
     - run: nix develop -i -c ruff format --check .
+    # TODO: run prek (requires 0.4.11+)
     - run: nix flake check
 
   pytest:
@@ -46,3 +47,9 @@ jobs:
       - uses: chartboost/ruff-action@v1
         with:
           args: format --diff .
+
+  prek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: j178/prek-action@v3.0.0

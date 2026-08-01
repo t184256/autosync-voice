@@ -38,7 +38,8 @@ class Device:
     drive: str
     time: int
 
-    def __init__(self, name: str, drive: str, time: int) -> None:  # noqa: D107
+    # ruff:ignore[undocumented-public-init]
+    def __init__(self, name: str, drive: str, time: int) -> None:
         self.name, self.drive, self.time = name, drive, time
 
     def mount(self) -> Path:

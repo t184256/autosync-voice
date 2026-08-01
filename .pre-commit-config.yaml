@@ -1,0 +1,6 @@
+repos:
+  - repo: builtin
+    hooks:
+      - id: deny-pattern
+        args: ['.{80}']
+        types: [python]

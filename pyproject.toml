@@ -43,16 +43,15 @@ line-length = 79
 preview = true
 lint.select = [ "ALL" ]
 lint.ignore = [
-  "D105",     # undocumented-magic-method
-  "D203",     # one-blank-line-before-class
-  "D213",     # multi-line-summary-second-line
-  "DOC201",   # docstring-missing-returns, not a fan for small programs
-  "PLW1514",  # unspecified-encoding, I don't want it to be that portable
-  "S101",     # assert, I am too lazy for proper error handling
+  "assert",  # I am too lazy for proper error handling
+  "docstring-missing-returns",
+  "incorrect-blank-line-before-class",
+  "multi-line-summary-second-line",
+  "undocumented-magic-method",
+  "unspecified-encoding",  # I don't want it to be that portable
 ]
 lint.per-file-ignores."tests/**" = [
-  "INP001",  # implicit-namespace-package
-  "S101",  # assert
+  "implicit-namespace-package",
 ]
 lint.flake8-quotes.inline-quotes = "single"
 lint.flake8-quotes.multiline-quotes = "single"

@@ -48,7 +48,8 @@ def _fsec(f: float) -> str:
     return f'{f:5.3}s' if f > 0 else ' ' * 6
 
 
-def sync(out: Path, lin: Path, rin: Path) -> None:  # noqa: PLR0914
+# ruff:ignore[too-many-locals]
+def sync(out: Path, lin: Path, rin: Path) -> None:
     """Sync and merge together a pair of recordings."""
     log = structlog.getLogger(__name__)
 
@@ -65,9 +66,11 @@ def sync(out: Path, lin: Path, rin: Path) -> None:  # noqa: PLR0914
         lwav, rwav = str(tempdir / 'left.wav'), str(tempdir / 'right.wav')
         lbeg, rbeg = str(tempdir / 'lbeg.wav'), str(tempdir / 'rbeg.wav')
         tmp = out.with_suffix('.tmp.flac')
-        log.debug(f'{action} the left track to mono WAV...')  # noqa: G004
+        # ruff:ignore[logging-f-string]
+        log.debug(f'{action} the left track to mono WAV...')
         ffmpeg.input(lin).output(lwav, ac=1, ar=ar, loglevel='quiet').run()
-        log.debug(f'{action} the right track to mono WAV...')  # noqa: G004
+        # ruff:ignore[logging-f-string]
+        log.debug(f'{action} the right track to mono WAV...')
         ffmpeg.input(rin).output(rwav, ac=1, ar=ar, loglevel='quiet').run()
         log.debug('extracting the beginning of the left track...')
         ffmpeg.input(lwav).output(lbeg, to=SYNC_LEN, loglevel='quiet').run()
