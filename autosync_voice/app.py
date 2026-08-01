@@ -19,7 +19,17 @@ import autosync_voice.importer
 import autosync_voice.improve
 import autosync_voice.matchmake
 import autosync_voice.processed_list
+import autosync_voice.record
 import autosync_voice.sync
+from autosync_voice.record.detector import (
+    DEFAULT_VAD_THRESHOLD,
+    DEFAULT_VOLUME_DBFS,
+)
+from autosync_voice.record.main import (
+    DEFAULT_ACTIVITY_MS,
+    DEFAULT_PRE_ROLL_MS,
+    DEFAULT_SILENCE_MS,
+)
 
 if typing.TYPE_CHECKING:
     from autosync_voice.config import Config
@@ -207,6 +217,73 @@ def improve_all(ctx: click.Context) -> None:
 def improve(out: str, inp: str) -> None:
     """Improve a recording (de-noise, etc)."""
     autosync_voice.improve.improve(Path(out), Path(inp))
+
+
+@_command
+@click.option(
+    '--out-dir',
+    required=True,
+    type=click.Path(file_okay=False),
+    help='Directory to write WAV files into.',
+)
+@click.option(
+    '--device-name',
+    'device_name',
+    default='',
+    type=str,
+    help='Device name in path (default: hostname).',
+)
+@click.option(
+    '--pre-roll-ms',
+    default=DEFAULT_PRE_ROLL_MS,
+    type=int,
+    help='Milliseconds of pre-speech audio to prepend.',
+)
+@click.option(
+    '--activity-ms',
+    default=DEFAULT_ACTIVITY_MS,
+    type=int,
+    help='Milliseconds of activity needed to trigger recording.',
+)
+@click.option(
+    '--silence-ms',
+    default=DEFAULT_SILENCE_MS,
+    type=int,
+    help='Milliseconds of silence after speech to end a segment.',
+)
+@click.option(
+    '--vad-threshold',
+    'vad_threshold',
+    default=DEFAULT_VAD_THRESHOLD,
+    type=click.FloatRange(0.0, 1.0),
+    help='Silero VAD probability threshold.',
+)
+@click.option(
+    '--volume-dbfs',
+    default=DEFAULT_VOLUME_DBFS,
+    type=float,
+    help='RMS volume threshold in dBFS.',
+)
+# ruff: ignore[too-many-arguments, too-many-positional-arguments]
+def record(
+    out_dir: str,
+    pre_roll_ms: int,
+    activity_ms: int,
+    silence_ms: int,
+    vad_threshold: float,
+    volume_dbfs: float,
+    device_name: str,
+) -> None:
+    """Record speech segments from microphone using VAD."""
+    autosync_voice.record.record_cmd(
+        out_dir=out_dir,
+        pre_roll_ms=pre_roll_ms,
+        activity_ms=activity_ms,
+        silence_ms=silence_ms,
+        vad_threshold=vad_threshold,
+        volume_dbfs=volume_dbfs,
+        device_name=device_name,
+    )
 
 
 if __name__ == '__main__':

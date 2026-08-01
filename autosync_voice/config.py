@@ -33,7 +33,7 @@ class DeviceConfig(typing.TypedDict):
 def validate(config: Config) -> Config:
     """Validate the config a bit (with asserts, but whatever)."""
     assert config
-    assert set(config.keys()) == {'storage', 'devices'}
+    assert set(config.keys()) == {'storage', 'devices'}, str(config.keys())
     assert config['storage']
     assert config['storage']['raw']
     assert config['devices']

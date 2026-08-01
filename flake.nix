@@ -16,6 +16,12 @@
         ffmpeg-python
         numpy scipy
       ];
+      recordDeps = pyPackages: with pyPackages; [
+        pysilero-vad
+        pystemd
+        sounddevice
+        soundfile
+      ];
       tools = pkgs: pyPackages: (with pyPackages; [
         pytest pytestCheckHook
         mypy pytest-mypy
@@ -27,7 +33,8 @@
           version = "0.0.1";
           src = ./.;
           format = "pyproject";
-          propagatedBuildInputs = deps python3Packages;
+          propagatedBuildInputs =
+            deps python3Packages ++ recordDeps python3Packages;
           nativeBuildInputs = [
             python3Packages.setuptools
             pkgs.wrapGAppsNoGuiHook
@@ -80,9 +87,12 @@
         in
         {
           devShells.default = pkgs.mkShell {
-            buildInputs = [(defaultPython3Packages.python.withPackages deps)];
+            buildInputs = [(defaultPython3Packages.python.withPackages (
+              ps: deps ps ++ recordDeps ps
+            ))];
             nativeBuildInputs = (tools pkgs defaultPython3Packages) ++ [
               deepfilternet-bin
+              pkgs.portaudio
             ];
             shellHook = ''
               export GI_TYPELIB_PATH=${gi_path}
@@ -120,20 +130,51 @@
                 type = lib.types.str;
                 default = "root";
               };
-            };
-            config = lib.mkIf cfg.enable {
-              systemd.services.autosync-voice = {
-                path = [ self.packages.${sys}.deepfilternet-bin ];
-                description = "Automatic importer/aligner of voice recording";
-                wantedBy = [ "multi-user.target" ];
-                environment.AUTOSYNC_VOICE_CONFIG = cfg.configFile;
-                serviceConfig = {
-                  ExecStart = "${pkg}/bin/autosync-voice lurk";
-                  Restart = "on-failure";
-                  User = cfg.user;
+              record = {
+                enable = lib.mkOption {
+                  description = "Enable voice recording service";
+                  type = lib.types.bool;
+                  default = false;
+                };
+                outDir = lib.mkOption {  # might go away for config
+                  description = "Directory to write recordings into";
+                  type = lib.types.path or lib.types.derivation;
+                  default = "/tmp";
                 };
               };
             };
+            config = lib.mkMerge [
+              (lib.mkIf cfg.enable {
+                systemd.services.autosync-voice = {
+                  path = [ self.packages.${sys}.deepfilternet-bin ];
+                  description = "Automatic importer/aligner of voice recording";
+                  wantedBy = [ "multi-user.target" ];
+                  environment.AUTOSYNC_VOICE_CONFIG = cfg.configFile;
+                  serviceConfig = {
+                    ExecStart = "${pkg}/bin/autosync-voice lurk";
+                    Restart = "on-failure";
+                    User = cfg.user;
+                  };
+                };
+              })
+              (lib.mkIf cfg.record.enable {
+                systemd.services.autosync-voice-record = {
+                  description = "Voice recorder with VAD";
+                  wantedBy = [ "multi-user.target" ];
+                  environment.AUTOSYNC_VOICE_CONFIG = cfg.configFile;
+                  serviceConfig = {
+                    Type = "notify";
+                    ExecStart = ''
+                      ${pkg}/bin/autosync-voice record \
+                        --out-dir ${cfg.record.outDir}
+                    '';
+                    Restart = "always";
+                    User = cfg.user;
+                    WatchdogSec = 30;
+                  };
+                };
+              })
+            ];
           };
         in
         {

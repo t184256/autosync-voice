@@ -23,6 +23,12 @@ dependencies = [
 optional-dependencies.improve = [
   "deepfilternet",  # sadly, doesn't use its python API, uses cmdline
 ]
+optional-dependencies.record = [
+  "pysilero-vad",
+  "pystemd",
+  "sounddevice",
+  "soundfile",
+]
 optional-dependencies.test = [
   "pytest",
   "mypy", "pytest-mypy",
@@ -45,10 +51,11 @@ lint.select = [ "ALL" ]
 lint.ignore = [
   "assert",  # I am too lazy for proper error handling
   "docstring-missing-returns",
+  "global-statement",
   "incorrect-blank-line-before-class",
   "multi-line-summary-second-line",
   "undocumented-magic-method",
-  "unspecified-encoding",  # I don't want it to be that portable
+  "unspecified-encoding",  # I don"t want it to be that portable
 ]
 lint.per-file-ignores."tests/**" = [
   "implicit-namespace-package",
