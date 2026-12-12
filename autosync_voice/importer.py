@@ -3,7 +3,7 @@
 
 """Importing files into storage."""
 
-import datetime
+import datetime as dt
 import re
 from pathlib import Path
 
@@ -30,12 +30,7 @@ def rename(name: str) -> tuple[str, str]:
         # Android voice recorder
         yyyy, mn, dd, hh, mm, ss = m.groups()
         return f'{yyyy}-{mn}-{dd}', f'{hh}{mm}{ss}'
-    today = (
-        datetime.datetime
-        .now(tz=datetime.UTC)
-        .astimezone()
-        .strftime('%Y-%m-%d')
-    )
+    today = dt.datetime.now(tz=dt.UTC).astimezone().strftime('%Y-%m-%d')
     return today, f'unknown-{name}'
 
 

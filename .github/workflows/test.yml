@@ -39,6 +39,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: chartboost/ruff-action@v1
+        with:
+          version: 0.17.4  # match pkgs.ruff in flake.nix
 
   ruff-format:
     runs-on: ubuntu-latest
@@ -46,6 +48,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: chartboost/ruff-action@v1
         with:
+          version: 0.17.4  # match pkgs.ruff in flake.nix
           args: format --diff .
 
   prek:

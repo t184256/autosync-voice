@@ -3,14 +3,14 @@
 
 """Main recording loop combining capture and VAD."""
 
-import datetime
+import datetime as dt
 import socket
 import threading
 from pathlib import Path
 
 import ffmpeg  # type: ignore[import-untyped]
 import numpy as np
-import pystemd.daemon  # type: ignore[import-untyped]
+import pystemd.daemon
 import soundfile as sf  # type: ignore[import-untyped]
 import structlog
 
@@ -47,7 +47,7 @@ def record_cmd(
         volume_dbfs=volume_dbfs,
     )
 
-    watchdog_usec = pystemd.daemon.watchdog_enabled()
+    watchdog_usec = pystemd.daemon.watchdog_enabled(unset_environment=False)
     log.debug('watchdog', usec=watchdog_usec)
 
     def _on_reset(stats: Stats) -> None:
@@ -130,7 +130,7 @@ def record_cmd(
             continue
 
         if wav_file is None:
-            now = datetime.datetime.now().astimezone()
+            now = dt.datetime.now().astimezone()
             day_dir = now.strftime('%Y-%m-%d')
             file_name = now.strftime('%H%M%S') + '.wav'
             name = device_name or socket.gethostname()
