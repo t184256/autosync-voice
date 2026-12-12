@@ -5,11 +5,11 @@
 
 import signal
 import threading
+import typing
 from collections import deque
 from collections.abc import Iterator
 
 import numpy as np
-import sounddevice as sd  # type: ignore[import-untyped]
 import structlog
 from scipy.signal import resample_poly  # type: ignore[import-untyped]
 
@@ -36,7 +36,7 @@ def _callback(
     indata: bytes,
     _frames: int,
     _time: object,
-    _status: sd.CallbackFlags,
+    _status: 'sd.CallbackFlags',
 ) -> None:
     with _cond:
         _queue.append(indata)
@@ -45,6 +45,8 @@ def _callback(
 
 # ruff: ignore[undocumented-public-function]
 def capture(device: str = DEVICE_NAME) -> Iterator[bytes]:
+    import sounddevice as sd  # type: ignore[import-untyped]
+
     log = structlog.get_logger()
 
     def _find_device() -> int | str:
@@ -97,3 +99,7 @@ def capture(device: str = DEVICE_NAME) -> Iterator[bytes]:
     finally:
         stream.stop()
         stream.close()
+
+
+if typing.TYPE_CHECKING:
+    import sounddevice as sd

@@ -60,6 +60,9 @@ lint.ignore = [
 lint.per-file-ignores."tests/**" = [
   "implicit-namespace-package",
 ]
+lint.per-file-ignores."autosync_voice/record/capture.py" = [
+  "import-outside-top-level",
+]
 lint.flake8-quotes.inline-quotes = "single"
 lint.flake8-quotes.multiline-quotes = "single"
 lint.flake8-copyright.notice-rgx = '# SPDX-FileCopyrightText: 2024 Alexander Sosedkin <monk@unboiled.info>\n# SPDX-License-Identifier: GPL-3.0\n'
